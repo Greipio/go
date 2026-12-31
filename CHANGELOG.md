@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.0.1 — 2026-12-31
+
+### Changed
+
+- README clarifies the v2 module path and changelog pointers.
+- Dependabot PRs now routed to maintainers; scheduled version updates disabled (security updates only).
+
 ## v2.0.0 — 2026-03-19
 
 ### Breaking
