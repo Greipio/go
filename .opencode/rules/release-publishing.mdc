@@ -1,0 +1,36 @@
+---
+description: Release, version bump, and automated publishing workflow for this repository
+alwaysApply: true
+---
+
+# Release and publishing
+
+This repository publishes the Go module `github.com/greipio/go/v2` through the Go module proxy. Default branch: `main`.
+
+## Trigger
+
+- The Go module proxy picks up pushed version tags; there is no GitHub Actions publish workflow and no registry token.
+- Do not add a publish workflow.
+
+## Version files
+
+- There is no version file; the module version comes from the Git tag.
+- `go.mod` declares the module path (`github.com/greipio/go/v2`). A new major version (v3+) requires changing the module path and imports to `/v3` (or the new major) in the same release.
+- `CHANGELOG.md` — add the new version and dated summary
+- Tag format: `vX.Y.Z` (for example `v2.0.1`).
+
+## Release procedure
+
+1. Make code changes through a pull request to `main`; never push directly to a protected branch.
+2. Choose the semantic version bump (patch/minor/major) and update `CHANGELOG.md` (and module path for a new major).
+3. Open the PR and merge it through the normal review flow.
+4. As a repository admin, create and push tag `vX.Y.Z` on the merged commit (admin UI/API; non-admin git pushes are rejected by the tag ruleset).
+5. Optional: create a GitHub Release for that existing tag with notes from `CHANGELOG.md`.
+6. Verify the new version is live via `https://proxy.golang.org/github.com/greipio/go/v2/@latest` and pkg.go.dev; proxy pickup can take a few minutes.
+
+## Permissions and boundaries
+
+- Creating tags and GitHub Releases requires repository admin rights because the `Protect release tags` ruleset blocks tag writes for non-admins.
+- A coding agent without admin credentials may prepare the version bump, changelog and release notes, but must stop after opening/merging the version PR and ask the owner/CTO to publish the tag or release. Never attempt to bypass the tag ruleset.
+- Do not add static registry tokens or weaken the workflow: OIDC trusted publishing is used, and `GREIP_TOKEN` is exposed only to the live-test step.
+- Do not change pinned action SHAs or exact runtime versions unless required; verify any new runtime version is available on the current GitHub `ubuntu-latest` runner before changing it.
